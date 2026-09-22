@@ -1,13 +1,14 @@
 import json
 import os
 import shutil
+from importlib import resources
 from pathlib import Path
 from typing import List
 from uuid import UUID
 
 import requests
 
-from pkg.api.constants import OFFICIAL_DB_URL, CFG_DIR, CACHE_DIR, FILE_OFFICIAL_DB, FILE_THIRD_PARTY_DB, \
+from lunii_packs.api.constants import OFFICIAL_DB_URL, CFG_DIR, CACHE_DIR, FILE_OFFICIAL_DB, FILE_THIRD_PARTY_DB, \
     STORY_TRANSCODING_SUPPORTED, OFFICIAL_TOKEN_URL
 
 STORY_UNKNOWN  = "Unknown story (maybe a User created story)..."
@@ -255,11 +256,11 @@ def story_load_db(reload=False):
 
     # trying to load third-party DB
     if not os.path.isfile(FILE_THIRD_PARTY_DB):
-        # no local unofficial DB, creating the one from resource
-        project_root = Path(__file__).resolve().parents[3]
-        file = os.path.join(project_root, "res", "unofficial.json")
-        # Copy the file
-        shutil.copyfile(file, FILE_THIRD_PARTY_DB)
+        # no local unofficial DB, creating the one from the packaged resource
+        # (works whether we're run from a checkout or installed via uv/pip)
+        seed = resources.files("lunii_packs").joinpath("res", "unofficial.json")
+        with resources.as_file(seed) as file:
+            shutil.copyfile(file, FILE_THIRD_PARTY_DB)
 
     # there should be an unofficial DB
     if os.path.isfile(FILE_THIRD_PARTY_DB):

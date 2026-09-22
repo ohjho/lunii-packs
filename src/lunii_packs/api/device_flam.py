@@ -9,10 +9,10 @@ from uuid import UUID
 import psutil
 import py7zr
 
-from pkg.api import stories
-from pkg.api.constants import *
-from pkg.api.device_lunii import secure_filename
-from pkg.api.stories import StoryList, Story, story_is_studio, story_is_lunii
+from lunii_packs.api import stories
+from lunii_packs.api.constants import *
+from lunii_packs.api.device_lunii import secure_filename
+from lunii_packs.api.stories import StoryList, Story, story_is_studio, story_is_lunii
 
 LIB_BASEDIR = "etc/library/"
 

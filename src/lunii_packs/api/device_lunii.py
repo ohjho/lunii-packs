@@ -16,12 +16,12 @@ from Crypto.Cipher import AES
 
 from tqdm import tqdm
 
-from pkg.api.aes_keys import fetch_keys, reverse_bytes
-from pkg.api.constants import *
-from pkg.api import stories
-from pkg.api.convert_audio import audio_to_mp3, transcoding_required, tags_removal_required, mp3_tag_cleanup
-from pkg.api.convert_image import image_to_bitmap_rle4
-from pkg.api.stories import FILE_META, FILE_STUDIO_JSON, FILE_STUDIO_THUMB, FILE_THUMB, FILE_UUID, StoryList, Story, StudioStory
+from lunii_packs.api.aes_keys import fetch_keys, reverse_bytes
+from lunii_packs.api.constants import *
+from lunii_packs.api import stories
+from lunii_packs.api.convert_audio import audio_to_mp3, transcoding_required, tags_removal_required, mp3_tag_cleanup
+from lunii_packs.api.convert_image import image_to_bitmap_rle4
+from lunii_packs.api.stories import FILE_META, FILE_STUDIO_JSON, FILE_STUDIO_THUMB, FILE_THUMB, FILE_UUID, StoryList, Story, StudioStory
 
 
 class LuniiDevice:

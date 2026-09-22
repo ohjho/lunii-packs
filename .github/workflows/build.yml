@@ -15,19 +15,17 @@ jobs:
       with:
         fetch-depth: 0
 
-    - name: Set up Python
-      uses: actions/setup-python@v5.0.0
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v5
       with:
         python-version: 3.12
 
     - name: Install dependencies
-      run: |
-        pip install -r requirements.txt
-        pip install pyinstaller
+      run: uv sync
 
     - name: Build Exec & Create Archive
       run: |
-        pyinstaller lunii-pm.spec
+        uv run --with pyinstaller pyinstaller lunii-pm.spec
         mv ./dist/lunii-pm .
         zip -9 -j Linux-x86_64.zip ./lunii-pm
 
@@ -54,19 +52,17 @@ jobs:
       with:
         fetch-depth: 0
 
-    - name: Set up Python
-      uses: actions/setup-python@v5.0.0
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v5
       with:
         python-version: 3.12
 
     - name: Install dependencies
-      run: |
-        pip install -r requirements.txt
-        pip install pyinstaller
+      run: uv sync
 
     - name: Build Exec & Create Archive
       run: |
-        pyinstaller lunii-pm.spec
+        uv run --with pyinstaller pyinstaller lunii-pm.spec
         move ./dist/lunii-pm.exe .
         Compress-Archive -DestinationPath Windows-x86_64.zip -CompressionLevel Optimal -Path lunii-pm.exe
 
@@ -93,19 +89,17 @@ jobs:
       with:
         fetch-depth: 0
 
-    - name: Set up Python
-      uses: actions/setup-python@v5.0.0
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v5
       with:
         python-version: 3.12
 
     - name: Install dependencies
-      run: |
-        pip install -r requirements.txt
-        pip install pyinstaller
+      run: uv sync
 
     - name: Build Exec & Create Archive
       run: |
-        pyinstaller lunii-pm.spec
+        uv run --with pyinstaller pyinstaller lunii-pm.spec
         mv ./dist/lunii-pm .
         zip -9 -j Darwin-x86_64.zip ./lunii-pm
 

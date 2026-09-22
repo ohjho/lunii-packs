@@ -5,3 +5,5 @@ build/
 dist/
 packs/
 venv/
+.venv/
+*.egg-info/

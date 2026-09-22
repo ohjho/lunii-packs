@@ -4,11 +4,11 @@
 block_cipher = None
 
 
-a = Analysis(['src/lunii-pm.py'],
-             pathex=[],
+a = Analysis(['src/lunii_packs/cli.py'],
+             pathex=['src'],
              binaries=[],
-             datas=[],
-             hiddenimports=['tqdm'],
+             datas=[('src/lunii_packs/res/unofficial.json', 'lunii_packs/res')],
+             hiddenimports=['tqdm', 'typer'],
              hookspath=[],
              hooksconfig={},
              runtime_hooks=[],

@@ -2,9 +2,9 @@ import platform
 import psutil
 import logging
 
-from pkg.api.constants import *
-from pkg.api.device_flam import is_flam
-from pkg.api.device_lunii import is_lunii
+from lunii_packs.api.constants import *
+from lunii_packs.api.device_flam import is_flam
+from lunii_packs.api.device_lunii import is_lunii
 
 
 def find_devices(extra_path=None):

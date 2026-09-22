@@ -1,7 +1,9 @@
 import logging
+
 from tqdm import tqdm
 
-from pkg.api.constants import LUNII_LOGGER
+from lunii_packs.api.constants import LUNII_LOGGER
+
 
 class LuniiPacksLoggingHandler(logging.StreamHandler):
     def emit(self, record):
@@ -11,7 +13,8 @@ class LuniiPacksLoggingHandler(logging.StreamHandler):
         except Exception:
             self.handleError(record)
 
-def initialize_logger(logLVL):
+
+def initialize_logger(log_level):
     logger = logging.getLogger(LUNII_LOGGER)
     logger.addHandler(LuniiPacksLoggingHandler())
-    logger.setLevel(logLVL)
+    logger.setLevel(log_level)

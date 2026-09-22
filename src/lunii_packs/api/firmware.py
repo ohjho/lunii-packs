@@ -1,7 +1,7 @@
 import requests
 
-from pkg.api.aes_keys import reverse_bytes
-from pkg.api.constants import *
+from lunii_packs.api.aes_keys import reverse_bytes
+from lunii_packs.api.constants import *
 
 # anonymous fake lunii created to get v1 v2 fw
 V1V2_FAHID = "-NnUun90mQ56GosDyA3R"

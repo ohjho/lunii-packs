@@ -1,9 +1,9 @@
 import unittest
 import hexdump
 
-from pkg.api import stories
-from pkg.api.device import *
-from pkg.api.constants import lunii_generic_key
+from lunii_packs.api import stories
+from lunii_packs.api.device import *
+from lunii_packs.api.constants import lunii_generic_key
 
 
 class testLunii_API(unittest.TestCase):
