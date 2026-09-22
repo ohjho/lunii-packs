@@ -47,9 +47,27 @@ getting it onto the hardware.
 
 The two compose into an end-to-end path:
 
-```
-MP3 folder  --[ studio-pack-generator ]-->  STUdio .zip  --[ lunii-packs ]-->  Lunii / Flam
-   author                 GUI or CLI                          --pack-import        device
+```mermaid
+flowchart LR
+    subgraph spg["studio-pack-generator &mdash; authoring"]
+        direction LR
+        src["MP3 folder<br/><i>or RSS feed</i>"] -- "GUI or CLI" --> zip["STUdio pack<br/><code>.zip</code>"]
+    end
+
+    subgraph lp["lunii-packs &mdash; this repo"]
+        direction LR
+        dev["Lunii / Flam<br/>device"]
+    end
+
+    zip -- "<code>--pack-import</code>" --> dev
+
+    classDef artifact fill:#eef2ff,stroke:#6366f1,stroke-width:1px,color:#1e1b4b
+    classDef hardware fill:#ecfdf5,stroke:#10b981,stroke-width:1px,color:#064e3b
+    class src,zip artifact
+    class dev hardware
+
+    style spg fill:none,stroke:#94a3b8,stroke-width:1px,stroke-dasharray:4 3,color:#64748b
+    style lp  fill:none,stroke:#94a3b8,stroke-width:1px,stroke-dasharray:4 3,color:#64748b
 ```
 
 ```
