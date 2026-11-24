@@ -183,6 +183,8 @@ def cli_main(
             main_logger.log(logging.ERROR, "🛑 Lunii v3 device (fw 3.2.2+) without story keys")
             return
 
+        # the device API expects str paths (as Click passed them), Typer gives Path
+        imp = str(imp)
         if os.path.isfile(imp):
             # single story to import
             res = my_dev.import_story(imp)
