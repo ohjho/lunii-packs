@@ -1,0 +1,5 @@
+{
+  "imports": {
+    "jsr:@zip-js/zip-js@^2.7.52/data-uri": "jsr:@zip-js/zip-js@2.7.73/data-uri"
+  }
+}

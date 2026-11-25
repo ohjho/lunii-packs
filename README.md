@@ -71,13 +71,20 @@ flowchart LR
 ```
 
 ```
-deno -A jsr:@jersou/studio-pack-generator "My Story"   # build the pack
-uv run lunii-packs --pack-import "My Story.zip"        # install it
+# build the pack (from the repo root; --config pins a dependency, see below)
+deno run -A --no-lock --config .claude/skills/studio-pack-generator/deno.json \
+  jsr:@jersou/studio-pack-generator "My_Story"            # → My_Story--<UTC date>.zip
+
+# install it
+uv run lunii-packs --pack-import "My_Story--<UTC date>.zip"
 ```
 
 A Claude Code skill for the generator side ships in
 `.claude/skills/studio-pack-generator/`, so the authoring step can be driven
-from the same session as the import step.
+from the same session as the import step. It walks you through laying out a
+story folder, checks the folder and offers fixes before building, and checks
+the finished zip. Its `references/` folder documents how the generator reads
+a folder (`authoring-rules.md`) and the quirks found so far (`known-issues.md`).
 
 Worth knowing before you rely on this:
 
@@ -92,5 +99,25 @@ Worth knowing before you rely on this:
   can leave other formats in place.
 - Importing to a Lunii v3 (fw 3.2.2+) needs a device key file via `--key`;
   the import aborts without one. v1/v2 and Flam don't.
+- studio-pack-generator 0.5.15 (the latest as of November 2026) fails to start
+  with `Unknown export './data-uri' for '@zip-js/zip-js@…'`: zip-js removed
+  that export in 2.8.0. The `--config` above points at a small import map that
+  pins zip-js to 2.7.73. See the skill's `references/known-issues.md`.
+- The generator only uses the **first subfolder** of the folder you build (or
+  its first MP3 if it has no subfolders) and drops everything else at that
+  level without a warning. Put the cover files (`0-item.png`,
+  `metadata.json`) in the pack folder, and all stories and submenus inside a
+  single menu folder within it. See the skill's `references/authoring-rules.md`.
+- On Macs with Apple chips, the Lunii may not mount at all, and then
+  `--list` finds nothing. In our testing, a Lunii (USB ID `0483:a341`) never
+  mounted on an M2 Max MacBook Pro but mounted normally on a 2016 Intel
+  MacBook Pro. Lunii's support article
+  [M1 processor for macOS](https://support.lunii.com/hc/en-us/articles/4417715896337-M1-processor-for-macOS)
+  says older Lunii firmware isn't detected on Apple-chip Macs, and recommends
+  updating the firmware with Luniistore from Windows, Linux or an Intel Mac.
+  We haven't tested whether that fixes it. To see how far macOS gets, run
+  `diskutil list external` (no external disk means it didn't mount) and
+  `ioreg -p IOService -w0 -r -c IOUSBHostDevice | grep -E 'Lunii|IOUSBMassStorage|IOSCSI|IOMedia'`.
+  A working mount shows an `IOMedia` entry under the Lunii.
 
 [spg]: https://github.com/jersou/studio-pack-generator
