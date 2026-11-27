@@ -89,7 +89,10 @@ After a run, the story folder contains:
 - **To restore an original,** rename its `.bak` back.
 
 The `.bak` files only cover what the generator converts. Preflight backs up
-its own changes (renames, white backgrounds, moves) to `<parent>/_originals/<pack>/`.
+its own changes (renames, white backgrounds, moves) to a backup folder the
+user confirms: `<parent>/_originals/<pack>/` by default, or
+`<parent>/_session<N+1>/_originals/<pack>/` when the parent has session
+folders (preflight B0).
 
 ## 4. Cached narration ignores voice changes
 
@@ -115,3 +118,6 @@ pack folder. The time comes from `toISOString()`, so it's UTC, not local time.
   still calls `convert`. It works.
 - `checkImageFormat of … : Format is KO` only means the picture isn't 320×240
   yet, so it will be converted.
+- `Error opening output file …/<story>.item.png` followed by `Invalid argument`
+  means that story has no picture and its MP3 has no embedded cover art to
+  extract, so a text picture is generated instead (preflight A7 lists these).

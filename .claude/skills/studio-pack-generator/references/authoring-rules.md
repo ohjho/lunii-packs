@@ -71,8 +71,13 @@ Spoken titles and generated pictures come from file and folder names
   folder's name exactly as written, underscores included, unless
   `metadata.json` sets `title`. Its keys are `title`, `description`, `format`,
   `version` and `nightMode`, all optional.
+- **The cover's spoken title and generated picture** (when there's no
+  `0-item.mp3` or `0-item.png` in the pack folder) come from the **folder
+  name**, not from `metadata.json`: `Aesop_Fables` is read "Aesop Fables" even
+  if the title is "Aesop's Fables". Record `0-item.mp3` to say it differently.
 - **A single story's title** can be overridden with `<story>-metadata.json`
-  next to its MP3, containing `{"title": "..."}`.
+  next to its MP3, containing `{"title": "..."}`. The generated spoken title
+  and text picture use it too.
 
 ## Picture and narration files
 
@@ -89,6 +94,10 @@ Spoken titles and generated pictures come from file and folder names
   ImageMagick (the title as text), and story pictures from the MP3's embedded
   cover art when there is one (skip with `-m`). Generated files are written
   into your folder and never overwritten on later runs.
+- **Missing pictures are easy to overlook**, especially the top menu's
+  `0-item.png`: that menu opens by itself, but its picture is on screen while
+  its name is spoken. `scripts/pack_items.py report` lists everything that
+  will get a generated picture or spoken title (preflight A7).
 
 ## Pictures on the device
 

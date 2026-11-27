@@ -7,6 +7,13 @@ PACK="/absolute/path/to/Pack_Name"      # the folder you'll build
 PARENT="$(dirname "$PACK")"; NAME="$(basename "$PACK")"
 ```
 
+If you write your own variants, remember that the Bash tool may run zsh. In
+zsh, `$k:a` inside a string is a path modifier (as are `:h`, `:t`, `:r` and
+`:e`), not `$k` followed by `:a`, so write `${k}:a`. This once turned ffmpeg
+filter labels into file paths and made a joined preview repeat its first
+title 12 times. `scripts/pack_items.py` builds its ffmpeg filter in Python
+for this reason.
+
 Generator leftovers from an earlier build (`*.bak`, `*__skip-convert`,
 `*-generated.item.*`, `0-config.json`, `thumbnail.png`, `0-night-mode.wav`)
 are expected. Mention that the folder was built before, but don't report them
@@ -14,8 +21,10 @@ as problems.
 
 ## A. Preflight report (read-only)
 
-Run A1–A6, then summarize for the user as a short list: what's fine, what's a
-problem, and the fix you'd offer.
+Run A1–A7, then summarize for the user as a short list: what's fine, what's a
+problem, and the fix you'd offer. Always include A7's list of things with no
+picture of their own. The user should hear about those before the build, not
+discover them in the zip.
 
 ### A1. What's in the folder
 
@@ -89,6 +98,8 @@ as `$NAME` exactly as written. Offer fix B3.
 
 ```bash
 command -v pico2wave >/dev/null && echo "engine: pico2wave" || echo "engine: macOS say (system voice)"
+defaults read com.apple.Accessibility SpokenContentDefaultVoiceSelectionsByLanguage 2>/dev/null \
+  | grep voiceId || echo "system voice: macOS default"
 say -v '?' 2>/dev/null | grep -i -E 'premium|enhanced' || echo "no Premium/Enhanced voices installed"
 [ -n "${OPENAI_API_KEY:-}" ] && echo "OPENAI_API_KEY is set" || echo "OPENAI_API_KEY not set"
 cd "$PACK" && find . \( -name '*-generated.item.*' -o -name '0-item.wav.bak' \) ! -name '*__skip-convert' | sort
@@ -98,12 +109,13 @@ Never print the key's value. Report which engine and voice will speak the
 titles. If narration was generated before (the last command lists files), say
 that it will be reused as is. Then offer, with `AskUserQuestion`:
 
-- **Keep the current voice.** Offer to play a sample first. It's audible, so
-  ask: `say "Pick a story"`.
+- **Keep the current voice.** Then offer the title preview (E), which plays
+  the pack's real titles in this voice.
 - **Switch to a Premium macOS voice.** The user downloads it and sets it as the
   System voice (steps in
-  [authoring-rules.md](authoring-rules.md#narration-voices)). Then play a
-  sample, and do the narration reset below.
+  [authoring-rules.md](authoring-rules.md#narration-voices)). Check the
+  `voiceId` line again, do the narration reset below, and offer the title
+  preview (E) in the new voice.
 - **Use OpenAI TTS.** Only offer this if `OPENAI_API_KEY` is set. It's paid and
   sends the titles to OpenAI. Ask which voice (alloy, echo, fable, onyx, nova,
   shimmer), then add `-e --open-ai-voice <voice>` to the run, and do the
@@ -123,6 +135,32 @@ cd "$PACK" && find . -name '0-item.wav.bak' | while read -r w; do
 Then add `--skip-read-tts-cache` to the run command (see
 [known-issues.md](known-issues.md#4-cached-narration-ignores-voice-changes)).
 
+### A7. What the generator will make up (missing pictures and spoken titles)
+
+```bash
+python3 -I "<skill dir>/scripts/pack_items.py" report "$PACK"
+```
+
+This walks the folder the way the generator does (it mirrors
+`generate/gen_missing_items.ts`). For the cover, each menu and each story, it
+says where the picture and the spoken title will come from: the user's file,
+the MP3's embedded cover art, an earlier build, or generated during this build.
+The summary at the end lists:
+
+- **`no picture of their own`:** name each one in your summary, with the file
+  to add (the script prints the path). The generator fills these with a plain
+  picture of the title's text. That includes the top menu: it opens by itself,
+  but its picture is on screen while its name is spoken. The user can add a
+  picture or accept the text one, so it's not a blocker, but they decide
+  before the build.
+- **`spoken titles the generator speaks`:** what the voice (A6) will read.
+  The title preview (E) renders exactly these.
+- **`DROPPED from the pack`:** anything the first-subfolder rule drops (same as A2).
+
+A cover with no `0-item.mp3` is read from the **folder name**
+(`Aesop_Fables` → "Aesop Fables"), not from `metadata.json`'s title. Mention
+it if the two differ. The user can record `0-item.mp3` instead.
+
 ## B. Fixes (only the ones the user picked)
 
 Offer the fixes that apply in one multi-select `AskUserQuestion`. Apply them in
@@ -130,21 +168,30 @@ order: B0, then B1, B2, B3 and B4. Then run A2–A5 again to confirm.
 
 ### B0. Back up first (always)
 
-Copy every file a fix will change into `<parent>/_originals/<pack>/`, keeping
-the folder structure. `--ignore-existing` keeps an earlier backup (the older
-original) if there is one:
+Name the backup folder in the fix question so the user can change it. The
+default is `<parent>/_originals/`. If the pack's parent already has
+`_session<N>` folders (some users keep one per authoring session), propose
+`<parent>/_session<N+1>/_originals/` instead. Use whatever the user says:
+
+```bash
+BACKUP="$PARENT/_originals"      # or the user's choice, e.g. "$PARENT/_session2/_originals"
+```
+
+Copy every file a fix will change into `$BACKUP/$NAME/`, keeping the folder
+structure. `--ignore-existing` keeps an earlier backup (the older original)
+if there is one:
 
 ```bash
 cd "$PARENT" && printf '%s\0' "$NAME/<file 1>" "$NAME/<sub>/<file 2>" \
-  | rsync -a --ignore-existing --from0 --files-from=- ./ "_originals/"
-find "$PARENT/_originals/$NAME" -type f | sort     # show what was backed up
+  | rsync -a --ignore-existing --from0 --files-from=- ./ "$BACKUP/"
+find "$BACKUP/$NAME" -type f | sort     # show what was backed up
 ```
 
 For B4 (moving files), save the layout before the move instead of copying the files:
 
 ```bash
-mkdir -p "$PARENT/_originals/$NAME" && (cd "$PACK" && find . -mindepth 1 | sort) \
-  > "$PARENT/_originals/$NAME/layout-before-move.txt"
+mkdir -p "$BACKUP/$NAME" && (cd "$PACK" && find . -mindepth 1 | sort) \
+  > "$BACKUP/$NAME/layout-before-move.txt"
 ```
 
 ### B1. Rename story pictures to `.item`
@@ -257,3 +304,43 @@ Pass when:
 
 Show the user the menu tree. Durations in `story.json` are in milliseconds,
 and the script converts them to minutes.
+
+### D2. Voice check (if the title preview ran)
+
+```bash
+python3 -I "<skill dir>/scripts/pack_items.py" verify "$PACK" "$OUT"     # $OUT: the preview the user approved
+```
+
+This byte-compares the generator's raw narration (`0-item.wav.bak`,
+`*-generated.item.wav.bak`) with the preview. Every line should say `MATCH`.
+`DIFF` means the build used another voice or reused old narration. If so, do
+the narration reset (A6) and rebuild with `--skip-read-tts-cache`.
+
+## E. Title preview (listen before building)
+
+Offer this once the voice is settled (A6), and again after every voice
+change. It renders every title from A7's list with the generator's exact
+command, `say -o <file> --file-format WAVE --data-format LEF32@22050 "<title>"`
+(no `-v`, so it uses the system voice), so what the user hears is what will
+be in the pack. Playing is audible, so ask first:
+
+```bash
+OUT="<your scratch or temp dir>/titles-<voice>"     # one folder per voice, to compare
+python3 -I "<skill dir>/scripts/pack_items.py" preview "$PACK" "$OUT"
+afplay "$OUT/all-titles.wav"                        # once the user says yes
+```
+
+- The script prints the numbered titles in menu order, the system voice it
+  found, and `all-titles.wav` (every title, with 0.6 s gaps). If the joined
+  file's length doesn't add up, it stops with `ERROR`. Don't play it then.
+- Give the user the full paths of `all-titles.wav` and the `NN.wav` files.
+  For another voice, render into a new `titles-<voice>` folder and keep the
+  old one for comparison.
+- Titles marked `earlier build's file is reused` won't change unless you do
+  the narration reset (A6).
+- To change a title, rename the file or folder, add `<story>-metadata.json`
+  with `{"title": "..."}`, or record `<story>.item.mp3` / `0-item.mp3`. Then
+  run A7 and E again.
+- This works only with the `say` engine, and the script refuses if
+  `pico2wave` is installed. Don't preview OpenAI voices this way, because
+  each title would be a paid call.
